@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jaju – Analiza rozmów</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: '#00CD77',
+            sidebar: '#FAFAFA',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    [id^="view-"] { animation: fadeIn 0.15s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    table tbody tr { transition: background-color 0.1s; }
+    .kpi-card { transition: box-shadow 0.15s; }
+    .kpi-card:hover { box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  </style>
+</head>
+<body class="bg-white text-gray-900 h-screen flex overflow-hidden">
+
+  <!-- Sidebar -->
+  <aside class="w-56 shrink-0 flex flex-col border-r border-gray-200 bg-sidebar">
+    <div class="flex h-14 items-center gap-2.5 border-b border-gray-200 px-5">
+      <div class="flex size-7 items-center justify-center rounded-lg bg-[#00CD77] text-white">
+        <span class="text-xs font-bold">j</span>
+      </div>
+      <span class="text-base font-bold tracking-tight">jaju</span>
+    </div>
+    <nav class="flex-1 px-3 py-4">
+      <p class="mb-2 px-2 text-[11px] font-medium uppercase tracking-widest text-gray-400">Menu</p>
+      <ul class="space-y-0.5">
+        <li>
+          <button onclick="showView('dashboard')" id="nav-dashboard"
+            class="nav-item flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors bg-green-50 text-green-700">
+            <svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+            Dashboard
+          </button>
+        </li>
+        <li id="nav-calls-wrapper">
+          <button onclick="showView('calls')" id="nav-calls"
+            class="nav-item flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors text-gray-500 hover:bg-gray-100 hover:text-gray-900">
+            <svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></svg>
+            Rozmowy
+          </button>
+        </li>
+      </ul>
+    </nav>
+    <div class="border-t border-gray-200 px-4 py-3">
+      <div id="sidebar-user" class="flex items-center gap-2.5">
+        <div class="flex size-8 items-center justify-center rounded-full bg-gray-200 text-gray-600 text-xs font-semibold">MK</div>
+        <div class="min-w-0">
+          <div class="text-sm font-medium truncate">Manager</div>
+          <div class="text-xs text-gray-400 truncate">admin · jaju.pl</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="flex-1 overflow-y-auto bg-gray-50/40">
+
+    <!-- ===================== DASHBOARD VIEW ===================== -->
+    <div id="view-dashboard">
+      <div class="border-b border-gray-200 px-8 py-5 flex items-center justify-between bg-white">
+        <div>
+          <h1 class="text-lg font-semibold">Dashboard</h1>
+          <p class="text-sm text-gray-500 mt-0.5" id="dashboard-subtitle">Analiza rozmów handlowych</p>
+        </div>
+        <div class="text-xs text-gray-400">Ostatnia aktualizacja: dziś, 09:15</div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="px-8 pt-6 grid grid-cols-4 gap-4">
+        <div class="kpi-card rounded-xl border border-gray-200 bg-white p-4">
+          <div class="flex items-center gap-2">
+            <svg class="size-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 0 0 2.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 0 1-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 0 0-1.091-.852H4.5A2.25 2.25 0 0 0 2.25 4.5v2.25Z"/></svg>
+            <div class="text-xs font-medium text-gray-500 uppercase tracking-wider">Rozmowy</div>
+          </div>
+          <div id="kpi-total" class="text-2xl font-bold mt-2">0</div>
+          <div class="text-xs text-gray-400 mt-0.5">przeanalizowanych</div>
+        </div>
+        <div class="kpi-card rounded-xl border border-gray-200 bg-white p-4">
+          <div class="flex items-center gap-2">
+            <svg class="size-4 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></svg>
+            <div class="text-xs font-medium text-gray-500 uppercase tracking-wider">Średni wynik</div>
+          </div>
+          <div class="flex items-baseline gap-1.5 mt-2">
+            <span id="kpi-avg" class="text-2xl font-bold">0</span>
+            <span class="text-sm text-gray-400">/ 100</span>
+          </div>
+          <div class="text-xs text-gray-400 mt-0.5">na podstawie checklisty</div>
+        </div>
+        <div class="kpi-card rounded-xl border border-red-200 bg-red-50/50 p-4 cursor-pointer" onclick="showWeakCalls()">
+          <div class="flex items-center gap-2">
+            <svg class="size-4 text-red-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg>
+            <div class="text-xs font-medium text-red-600 uppercase tracking-wider">Wymagają uwagi</div>
+          </div>
+          <div id="kpi-weak" class="text-2xl font-bold text-red-600 mt-2">0</div>
+          <div class="text-xs text-red-400 mt-0.5">rozmów poniżej standardu →</div>
+        </div>
+        <div class="kpi-card rounded-xl border border-orange-200 bg-orange-50/50 p-4 cursor-pointer" onclick="showUnmatchedCalls()">
+          <div class="flex items-center gap-2">
+            <svg class="size-4 text-orange-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 0 1 1.242 7.244l-4.5 4.5a4.5 4.5 0 0 1-6.364-6.364l1.757-1.757m13.35-.622 1.757-1.757a4.5 4.5 0 0 0-6.364-6.364l-4.5 4.5a4.5 4.5 0 0 0 1.242 7.244"/></svg>
+            <div class="text-xs font-medium text-orange-600 uppercase tracking-wider">Bez HubSpot</div>
+          </div>
+          <div id="kpi-unmatched" class="text-2xl font-bold text-orange-600 mt-2">0</div>
+          <div class="text-xs text-orange-400 mt-0.5">nie powiązano z dealem →</div>
+        </div>
+      </div>
+
+      <!-- Salesperson list -->
+      <div class="px-8 pt-5 pb-8 space-y-3" id="salesperson-list"></div>
+    </div>
+
+    <!-- ===================== CALLS VIEW ===================== -->
+    <div id="view-calls" class="hidden">
+      <div class="border-b border-gray-200 px-8 py-5 bg-white">
+        <h1 class="text-lg font-semibold">Rozmowy</h1>
+        <p class="text-sm text-gray-500 mt-0.5">Lista wszystkich przeanalizowanych rozmów</p>
+      </div>
+      <div class="px-8 pt-5 pb-3 flex items-center gap-3">
+        <select id="filter-person-2" onchange="renderTable()" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500/30">
+          <option value="">Wszyscy handlowcy</option>
+        </select>
+        <select id="filter-status-2" onchange="renderTable()" class="rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-green-500/30">
+          <option value="">Wszystkie statusy</option>
+          <option value="Dobra">Dobra</option>
+          <option value="Średnia">Średnia</option>
+          <option value="Słaba">Słaba</option>
+        </select>
+      </div>
+      <div class="px-8 pb-8">
+        <div class="rounded-xl border border-gray-200 overflow-hidden bg-white">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="bg-gray-50 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+                <th class="px-5 py-3">Data</th>
+                <th class="px-5 py-3">Handlowiec</th>
+                <th class="px-5 py-3">Klient</th>
+                <th class="px-5 py-3 text-center">Wynik</th>
+                <th class="px-5 py-3 text-center">Checklist</th>
+                <th class="px-5 py-3">Status</th>
+                <th class="px-5 py-3 text-center">HS</th>
+                <th class="px-5 py-3"></th>
+              </tr>
+            </thead>
+            <tbody id="call-table-body-2"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== CALL DETAIL VIEW ===================== -->
+    <div id="view-detail" class="hidden">
+      <div class="border-b border-gray-200 px-8 py-4 bg-white">
+        <button onclick="goBack()" class="flex items-center gap-1.5 text-sm text-gray-400 hover:text-gray-600 transition-colors mb-2">
+          <svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+          Wróć do listy
+        </button>
+        <h1 class="text-lg font-semibold" id="detail-title">Szczegóły rozmowy</h1>
+        <p class="text-sm text-gray-500 mt-0.5" id="detail-subtitle"></p>
+        <div id="detail-hubspot" class="mt-2"></div>
+      </div>
+
+      <div class="px-8 py-6 space-y-6 max-w-4xl">
+
+        <!-- Score header — the hero section -->
+        <div class="rounded-xl border border-gray-200 bg-white p-6">
+          <div class="flex items-center gap-8">
+            <!-- Score circle -->
+            <div class="flex flex-col items-center gap-1">
+              <div id="detail-score-circle" class="flex items-center justify-center size-20 rounded-full text-3xl font-bold text-white shadow-sm">
+              </div>
+              <div id="detail-status-badge" class="mt-1 px-3 py-0.5 rounded-full text-xs font-semibold"></div>
+            </div>
+            <!-- Checklist summary -->
+            <div class="flex-1">
+              <div class="flex items-baseline gap-2">
+                <span id="detail-checklist-passed" class="text-3xl font-bold"></span>
+                <span id="detail-checklist-total" class="text-lg text-gray-400 font-medium"></span>
+                <span class="text-sm text-gray-400">punktów checklisty</span>
+              </div>
+              <div class="mt-2 w-full bg-gray-100 rounded-full h-2">
+                <div id="detail-progress-bar" class="h-2 rounded-full transition-all"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div class="rounded-xl border border-gray-200 bg-white p-5">
+          <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2">Podsumowanie</h2>
+          <p id="detail-summary" class="text-sm text-gray-700 leading-relaxed"></p>
+          <div id="detail-missed-wrapper" class="hidden mt-4 pt-4 border-t border-gray-100">
+            <h3 class="text-xs font-semibold text-red-500 uppercase tracking-wider mb-2">Pominięte elementy standardu</h3>
+            <ul id="detail-missed-list" class="space-y-1"></ul>
+          </div>
+        </div>
+
+        <!-- Next Steps -->
+        <div class="rounded-xl border border-gray-200 bg-white p-5">
+          <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Ustalenia / Następne kroki</h2>
+          <div id="detail-next-steps"></div>
+        </div>
+
+        <!-- Recording -->
+        <div class="rounded-xl border border-gray-200 bg-white p-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Nagranie rozmowy</h2>
+            <a id="detail-recording-link" href="#" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-600 hover:text-blue-700 transition-colors">
+              <svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 0 1 0 12.728M16.463 8.288a5.25 5.25 0 0 1 0 7.424M6.75 8.25l4.72-4.72a.75.75 0 0 1 1.28.53v15.88a.75.75 0 0 1-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.009 9.009 0 0 1 2.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75Z"/></svg>
+              <span id="detail-recording-text">Odsłuchaj nagranie</span>
+              <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <!-- Checklist -->
+        <div class="rounded-xl border border-gray-200 bg-white p-5">
+          <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Checklist — standard sprzedaży</h2>
+          <div id="detail-checklist" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Transcript (collapsible) -->
+        <div class="rounded-xl border border-gray-200 bg-white">
+          <button onclick="toggleTranscript()" class="w-full p-5 flex items-center justify-between text-left hover:bg-gray-50 transition-colors rounded-xl">
+            <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Transkrypcja</h2>
+            <div class="flex items-center gap-2">
+              <span id="detail-transcript-count" class="text-xs text-gray-400"></span>
+              <svg id="transcript-chevron" class="size-4 text-gray-400 transition-transform" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </div>
+          </button>
+          <div id="detail-transcript-wrapper" class="hidden border-t border-gray-100">
+            <div id="detail-transcript" class="p-5 space-y-3 text-sm leading-relaxed max-h-[500px] overflow-y-auto"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+
+<script>
+// ==================== MOCK DATA ====================
+// Checklist: "Jaju - Schemat pierwszej rozmowy handlowej" (9 items)
+// Jaju = dmuchane atrakcje (inflatable attractions)
+// Granular checklist: 25 items in 5 sections (matching "Schemat pierwszej rozmowy handlowej")
+// Score ≈ (passed / 25) * 100. Status: Dobra ≥60%, Średnia 25-59%, Słaba <25%
+// Marta: 88 (22/25), 64 (16/25) — consistently good [call #3 = real transcript]
+// Piotr Z.: 48 (12/25) — real transcript
+// Tomasz: 40 (10/25), 32 (8/25) — inconsistent [call #2 = real transcript]
+// Kamil: 12 (3/25), 8 (2/25) — needs coaching
+const calls = [
+  {
+    id: 0,
+    real: true,
+    hubspot: { matched: true, dealName: 'Piotr Kaczmarek – zjeżdżalnia', dealUrl: 'https://app.hubspot.com/contacts/123/deal/4501' },
+    date: '2026-03-29',
+    salesperson: 'Piotr Zieliński',
+    client: 'Piotr Kaczmarek',
+    score: 48,
+    status: 'Średnia',
+    summary: 'Klient szuka pierwszego dmuchańca pod wynajem na imprezy domowe i komunie. Handlowiec przedstawił się i zbadał sytuację klienta (typ klienta, obecne atrakcje, cel). Zarekomendował zjeżdżalnię 7×4 z ceną 13 tys. brutto, wspomniał o siedzibie firmy i ustalił wysyłkę oferty. Braki: nie potwierdził czasu na rozmowę, nie dopytał o motyw/model, kryteria wyboru ani termin zakupu. Nie zbadał kwestii transportu, magazynowania i pracowników. Nie zapytał o działalność ani kto podejmuje decyzję.',
+    recordingUrl: 'https://storage.jaju.pl/recordings/2026-03-29_piotr-z_kaczmarek.mp3',
+    nextSteps: [
+      { action: 'Wysłać ofertę na zjeżdżalnię 7×4', owner: 'Handlowiec', done: false },
+      { action: 'Klient potwierdzi zainteresowanie', owner: 'Klient', done: false },
+    ],
+    checklist: [
+      { section: 'Rozpoczęcie', items: [
+        { item: 'Przedstawienie się', passed: true },
+        { item: 'Potwierdzenie czasu', passed: false },
+        { item: 'Wprowadzenie klienta w sytuację', passed: true },
+      ]},
+      { section: 'Kwalifikacja', items: [
+        { item: 'Zakup vs wynajem', passed: true },
+        { item: 'Motyw / model', passed: false },
+        { item: 'Finansowanie', passed: true },
+        { item: 'Kryteria wyboru', passed: false },
+        { item: 'Termin zakupu', passed: false },
+      ]},
+      { section: 'Pytania o sytuację', items: [
+        { item: 'Cel zakupu', passed: true },
+        { item: 'Typ klienta (indywidualny / B2B)', passed: true },
+        { item: 'Obecne atrakcje', passed: true },
+        { item: 'Transport', passed: false },
+        { item: 'Pracownicy', passed: false },
+        { item: 'Motyw preferowany', passed: false },
+        { item: 'Magazynowanie', passed: false },
+      ]},
+      { section: 'Pytania o zamówienie', items: [
+        { item: 'Budżet', passed: true },
+        { item: 'Sposób finansowania', passed: true },
+        { item: 'Działalność gospodarcza', passed: false },
+        { item: 'Decyzyjność (konsultacje)', passed: false },
+        { item: 'Kryteria wyboru oferty', passed: false },
+      ]},
+      { section: 'Zakończenie', items: [
+        { item: 'Rekomendacja konkretnych atrakcji', passed: true },
+        { item: 'Walidacja kierunku z klientem', passed: false },
+        { item: 'Zaproszenie do siedziby firmy', passed: true },
+        { item: 'Ustalenie kolejnych kroków', passed: true },
+        { item: 'Pytania końcowe klienta', passed: false },
+      ]},
+    ],
+    transcript: [
+      { speaker: 'Piotr Z.', text: 'Witam serdecznie, Panie Piotrze. Piotr z tej strony, Jaju Dmuchane Atrakcje. Wypełniał Pan formularz kontaktowy, więc mogę zapytać, w czym mógłbym tutaj Panu pomóc?' },
+      { speaker: 'Klient', text: 'Tak, wie Pan co, szukam takiego dmuchańca na początek, jak to się mówi, dla dzieci.' },
+      { speaker: 'Piotr Z.', text: 'Okej. Bo gdzieś tam Pan wpisał, że prowadzi Pan już biznes związany z atrakcjami dmuchanymi, czy...?' },
+      { speaker: 'Klient', text: 'Ale za małe, o tak.' },
+      { speaker: 'Piotr Z.', text: 'Okej, okej. To niech mi Pan powie, na jakim kliencie chciałby się Pan skupić. To bardziej klient indywidualny, czy gdzieś już bardziej biznesowo Pan myśli?' },
+      { speaker: 'Klient', text: 'Nie, tak klient, jak to się mówi, podwórkowy.' },
+      { speaker: 'Piotr Z.', text: 'Okej, czyli wiadomo — imprezy domowe, jakieś komunie, coś takiego, tak?' },
+      { speaker: 'Klient', text: 'Tak, tak.' },
+      { speaker: 'Piotr Z.', text: 'Więc teraz tak — jeżeli chodzi o atrakcje idealnie sprawdzające się na tego typu imprezach, to są zjeżdżalnie 7 na 4 w podstawie. Tak patrząc na naszą firmę eventową i opinie klientów, to u nas 90% wynajmów na imprezy domowe i komunie to są zjeżdżalnie właśnie tego typu. Koszt takiej zjeżdżalni z pełnym osprzętem — wiadomo: pompa, liny, kotwy, dokumentacja, gwarancja, zestaw naprawczy — to u Pana 13 tysięcy brutto.' },
+      { speaker: 'Klient', text: '13 tysięcy brutto, tak?' },
+      { speaker: 'Piotr Z.', text: 'Tak jest. I tutaj plus ewentualne koszty dostawy.' },
+      { speaker: 'Klient', text: 'Wiem, wiem, wiem. Ale niech mi Pan powie tak — co to jest za dmuchaniec? Z obręczami czy bez? Jak to wygląda?' },
+      { speaker: 'Piotr Z.', text: 'Generalnie tak — jest on z komorami powietrznymi w środku, bezpieczny, siatki zabezpieczające od góry, po środku drabinka, dwa ślizgi po bokach i siatka od góry. Ma około 6 metrów wysokości. Motywów z tego rodzaju mamy bardzo dużo, bo to jednak najwięcej schodzi.' },
+      { speaker: 'Klient', text: 'Aha, aha. A mógłby Pan jakiś link podesłać, jak ten dmuchaniec wygląda?' },
+      { speaker: 'Piotr Z.', text: 'Nie ma problemu.' },
+      { speaker: 'Klient', text: 'Niech mi Pan powie tak — pod atrakcją jeszcze mamy coś? Jakieś tam plandeki czy coś takiego?' },
+      { speaker: 'Piotr Z.', text: 'Powiem Panu tak — my u nas w firmie eventowej nie używamy w ogóle plandek. Jak Pan chce, plandekę można podłożyć.' },
+      { speaker: 'Klient', text: 'A co podkładacie?' },
+      { speaker: 'Piotr Z.', text: 'Kompletnie nic.' },
+      { speaker: 'Klient', text: 'Grubość materiału jaka jest u Was?' },
+      { speaker: 'Piotr Z.', text: '0,55.' },
+      { speaker: 'Klient', text: 'To jest na jedną turbinę?' },
+      { speaker: 'Piotr Z.', text: 'Tak jest. Pompa jest 1,8 kW i w zupełności wystarcza.' },
+      { speaker: 'Klient', text: 'I gwarancja ile jest?' },
+      { speaker: 'Piotr Z.', text: 'Dwa lata. Mamy też serwis na miejscu i w razie czego dajemy atrakcję zastępczą.' },
+      { speaker: 'Klient', text: 'Aha. Ale skąd jesteście?' },
+      { speaker: 'Piotr Z.', text: 'Z Grodziska Wielkopolskiego.' },
+      { speaker: 'Klient', text: 'To mówi Pan, że 7 na 4 wystarczający jest taki?' },
+      { speaker: 'Piotr Z.', text: 'W zupełności.' },
+      { speaker: 'Klient', text: 'Ile waży całość?' },
+      { speaker: 'Piotr Z.', text: 'W granicach 170 kg.' },
+      { speaker: 'Klient', text: 'Jest pokrowiec?' },
+      { speaker: 'Piotr Z.', text: 'Jest, ale raczej do transportu.' },
+      { speaker: 'Klient', text: 'Jak wygląda finalizacja? Gotówka czy kredyt?' },
+      { speaker: 'Piotr Z.', text: 'Raczej gotówka, do około 20 tysięcy budżetu.' },
+      { speaker: 'Piotr Z.', text: 'Jakbyśmy domknęli temat do końca miesiąca, mógłbym zrobić darmową wysyłkę.' },
+      { speaker: 'Klient', text: 'Okej, czekam na ofertę.' },
+      { speaker: 'Piotr Z.', text: 'Podeślę Ci w pół godziny.' },
+      { speaker: 'Klient', text: 'Dobra, dzięki, trzymaj się.' },
+      { speaker: 'Piotr Z.', text: 'Dzięki, hej.' },
+    ]
+  },
+  {
+    id: 1,
+    hubspot: { matched: true, dealName: 'Rafał Dębski – tor przeszkód', dealUrl: 'https://app.hubspot.com/contacts/123/deal/4489' },
+    date: '2026-03-28',
+    salesperson: 'Marta Kowalska',
+    client: 'Rafał Dębski',
+    score: 88,
+    status: 'Dobra',
+    summary: 'Klient zostawił kontakt na stronie — zainteresowany zakupem dmuchanego zamku na eventy plenerowe. Marta przeprowadziła rozmowę zgodnie ze standardem: potwierdziła czas, zadała pytania kwalifikacyjne i o sytuację, zarekomendowała 2 atrakcje i zaprosiła do siedziby w Grodzisku. Braki: nie zapytała kto podejmuje decyzję zakupową, nie zwalidowała kierunku z klientem, nie zadała pytań końcowych.',
+    recordingUrl: 'https://storage.jaju.pl/recordings/2026-03-28_marta_debski.mp3',
+    nextSteps: [
+      { action: 'Wysłać mail z podsumowaniem i potwierdzeniem wizyty (środa 11:00)', owner: 'Handlowiec', done: false },
+      { action: 'Wizyta klienta w siedzibie w Grodzisku', owner: 'Klient', done: false },
+    ],
+    checklist: [
+      { section: 'Rozpoczęcie', items: [
+        { item: 'Przedstawienie się', passed: true },
+        { item: 'Potwierdzenie czasu', passed: true },
+        { item: 'Wprowadzenie klienta w sytuację', passed: true },
+      ]},
+      { section: 'Kwalifikacja', items: [
+        { item: 'Zakup vs wynajem', passed: true },
+        { item: 'Motyw / model', passed: true },
+        { item: 'Finansowanie', passed: true },
+        { item: 'Kryteria wyboru', passed: true },
+        { item: 'Termin zakupu', passed: true },
+      ]},
+      { section: 'Pytania o sytuację', items: [
+        { item: 'Cel zakupu', passed: true },
+        { item: 'Typ klienta (indywidualny / B2B)', passed: true },
+        { item: 'Obecne atrakcje', passed: true },
+        { item: 'Transport', passed: true },
+        { item: 'Pracownicy', passed: true },
+        { item: 'Motyw preferowany', passed: true },
+        { item: 'Magazynowanie', passed: true },
+      ]},
+      { section: 'Pytania o zamówienie', items: [
+        { item: 'Budżet', passed: true },
+        { item: 'Sposób finansowania', passed: true },
+        { item: 'Działalność gospodarcza', passed: true },
+        { item: 'Decyzyjność (konsultacje)', passed: false },
+        { item: 'Kryteria wyboru oferty', passed: true },
+      ]},
+      { section: 'Zakończenie', items: [
+        { item: 'Rekomendacja konkretnych atrakcji', passed: true },
+        { item: 'Walidacja kierunku z klientem', passed: false },
+        { item: 'Zaproszenie do siedziby firmy', passed: true },
+        { item: 'Ustalenie kolejnych kroków', passed: true },
+        { item: 'Pytania końcowe klienta', passed: false },
+      ]},
+    ],
+    transcript: [
+      { speaker: 'Marta', text: 'Dzień dobry, z tej strony Marta Kowalska, dmuchane atrakcje Jaju.pl. Dzwonię, ponieważ zostawił Pan namiary do siebie. Czy zastanawia się Pan teraz nad wejściem w biznes z dmuchanymi atrakcjami?' },
+      { speaker: 'Klient', text: 'Tak, dokładnie. No myślę o tym od jakiegoś czasu, szukam czegoś na eventy plenerowe.' },
+      { speaker: 'Marta', text: 'Świetnie. Zanim zaczniemy, chciałam potwierdzić — czy ma Pan chwilę czasu na rozmowę, żeby ustalić szczegóły związane z poszukiwaną atrakcją?' },
+      { speaker: 'Klient', text: 'Tak tak, mam teraz jakieś 20 minut, spokojnie.' },
+      { speaker: 'Marta', text: 'Super. Na początku — może Pan krótko wprowadzić w swoją sytuację? Na jakim etapie biznesu Pan jest?' },
+      { speaker: 'Klient', text: 'Mam firmę eventową od 2 lat, organizuję pikniki firmowe, integracje. No i chcę dodać dmuchańce do oferty, bo klienci ciągle pytają, a ja wynajmuję od kogoś i trochę mi to nie pasuje.' },
+      { speaker: 'Marta', text: 'Rozumiem, czyli ma Pan już doświadczenie z atrakcjami, tylko wynajmowanymi. Żebym mogła zaproponować konkretną atrakcję, zadam kilka pytań. Czy mówimy o zakupie czy wynajmie?' },
+      { speaker: 'Klient', text: 'Zakup, zdecydowanie. Wynajem mi się nie opłaca przy tej skali — robię po 3–4 eventy w miesiącu w sezonie.' },
+      { speaker: 'Marta', text: 'A jaki motyw Pana interesuje? Mamy uniwersalne, ale też tematyczne — rycerskie, dżungla, kosmos.' },
+      { speaker: 'Klient', text: 'Coś uniwersalnego, żeby pasowało do różnych imprez. Bez licencyjnych, bo wiem że z tym jest problem.' },
+      { speaker: 'Marta', text: 'Tak, dobrze Pan mówi — licencyjne motywy lepiej omijać. A w jaki sposób planuje Pan sfinansować zakup? Ze środków firmy, leasing?' },
+      { speaker: 'Klient', text: 'Ze środków firmy, mam odłożone. Chcę kupić jedną, zobaczyć jak się sprawdzi, i ewentualnie dokupić drugą na kolejny sezon.' },
+      { speaker: 'Marta', text: 'Dobra strategia. A na co będzie Pan zwracał uwagę wybierając firmę i konkretną atrakcję? Co jest dla Pana najważniejsze?' },
+      { speaker: 'Klient', text: 'Jakość materiału przede wszystkim. I żeby serwis był, bo jak coś się stanie w środku sezonu to muszę mieć zabezpieczenie.' },
+      { speaker: 'Marta', text: 'Rozumiem. A kiedy planuje Pan zakup? Pytam, bo sezony się różnią i dobrze jest mieć atrakcję gotową przed pierwszymi imprezami.' },
+      { speaker: 'Klient', text: 'Najlepiej do końca kwietnia, żeby na maj już mieć.' },
+      { speaker: 'Marta', text: 'To jest realny termin, nie ma problemu. Teraz pytania o sytuację — czy to będzie atrakcja mobilna pod eventy, czy raczej stacjonarna?' },
+      { speaker: 'Klient', text: 'Mobilna. Jeżdżę po całym województwie.' },
+      { speaker: 'Marta', text: 'A ma Pan jak transportować dmuchańca? Bus, przyczepka?' },
+      { speaker: 'Klient', text: 'Mam busa z przyczepą, więc transport nie jest problemem.' },
+      { speaker: 'Marta', text: 'A magazynowanie? Bo dmuchaniec po złożeniu to jednak spora paczka, około 170 kg.' },
+      { speaker: 'Klient', text: 'Magazyn mam — garaż na działce, jest sucho, przestrzennie.' },
+      { speaker: 'Marta', text: 'Super. A sam Pan będzie obsługiwał atrakcję, czy ma Pan pracowników?' },
+      { speaker: 'Klient', text: 'Mam dwóch chłopaków na stałe, którzy jeżdżą ze mną na eventy. Więc to też nie problem.' },
+      { speaker: 'Marta', text: 'Świetnie, to ważne, bo przy większych atrakcjach dobrze mieć kogoś do pomocy przy rozkładaniu. A jaki budżet Pan przewiduje na tę pierwszą atrakcję?' },
+      { speaker: 'Klient', text: 'Do 15 tysięcy, ale jakby było coś naprawdę fajnego za 18, to bym się nie zamykał.' },
+      { speaker: 'Marta', text: 'Okej, to mamy się w czym poruszać. A posiada Pan działalność gospodarczą? Pytam, bo faktura VAT obniża kwotę netto.' },
+      { speaker: 'Klient', text: 'Tak, mam działalność od 3 lat.' },
+      { speaker: 'Marta', text: 'Na podstawie tego co Pan powiedział i naszego doświadczenia — sami zaczynaliśmy od 1 atrakcji 7 lat temu, teraz mamy ponad 100 — rekomendowałabym zamek rycerski albo tor przeszkód. Oba świetnie sprawdzają się na piknikach firmowych. Zamek to jest 7 na 5, mieści się na standardowym terenie. Tor przeszkód jest dłuższy — 12 metrów — ale robi ogromne wrażenie, szczególnie na dorosłych.' },
+      { speaker: 'Klient', text: 'Tor przeszkód brzmi ciekawie. Ile to kosztuje?' },
+      { speaker: 'Marta', text: 'Tor przeszkód 12 metrów to jest 14 500 netto, z pełnym osprzętem — pompa, kotwy, liny, pokrowiec, dokumentacja CE, gwarancja 24 miesiące i zestaw naprawczy.' },
+      { speaker: 'Klient', text: 'A ten zamek?' },
+      { speaker: 'Marta', text: 'Zamek rycerski 7 na 5 to 11 800 netto. Też pełny komplet. Obie atrakcje mamy dostępne od ręki.' },
+      { speaker: 'Klient', text: 'Dobra, to muszę się zastanowić, ale tor bardziej mi się podoba.' },
+      { speaker: 'Marta', text: 'Wiem, że od razu nie podejmie Pan decyzji. Zapraszam do naszej siedziby w Grodzisku Wielkopolskim — zobaczenie atrakcji na żywo bardzo pomaga. Zobaczy Pan też jak wygląda rozkładanie, składanie, całą jakość materiału. Chłopaki wszystko pokażą.' },
+      { speaker: 'Klient', text: 'Dobra, chętnie przyjadę. Kiedy mogę?' },
+      { speaker: 'Marta', text: 'Proponuję środę o 11:00. Wyślę Panu maila z podsumowaniem i potwierdzeniem terminu.' },
+      { speaker: 'Klient', text: 'Dobra, super. Dzięki za rozmowę.' },
+      { speaker: 'Marta', text: 'Dziękuję, do usłyszenia!' },
+    ]
+  },
+  {
+    id: 2,
+    real: true,
+    hubspot: { matched: false },
+    date: '2026-03-27',
+    salesperson: 'Tomasz Nowak',
+    client: 'Piotr Gralak',
+    score: 40,
+    status: 'Średnia',
+    summary: 'Klient planuje otworzyć park dmuchańców na prywatnej działce (budżet ~100 tys. zł, start za 2 miesiące). Tomasz nie przedstawił się zgodnie ze standardem i nie potwierdził czasu. Zbadał sytuację klienta (etap biznesu, cel, pracownicy), zapytał o budżet i finansowanie. Zarekomendował atrakcje i zaprosił do siedziby w Grodzisku (umówiono wizytę na czwartek). Braki: nie dopytał o zakup vs wynajem, motyw, kryteria wyboru, transport ani magazynowanie.',
+    recordingUrl: 'https://storage.jaju.pl/recordings/2026-03-27_tomasz_gralak.mp3',
+    nextSteps: [
+      { action: 'Wysłać podsumowanie i propozycje atrakcji mailem', owner: 'Handlowiec', done: false },
+      { action: 'Wizyta klienta w siedzibie (czwartek 10:00)', owner: 'Klient', done: false },
+      { action: 'Przygotować atrakcje do prezentacji na spotkanie', owner: 'Handlowiec', done: false },
+    ],
+    checklist: [
+      { section: 'Rozpoczęcie', items: [
+        { item: 'Przedstawienie się', passed: false },
+        { item: 'Potwierdzenie czasu', passed: false },
+        { item: 'Wprowadzenie klienta w sytuację', passed: true },
+      ]},
+      { section: 'Kwalifikacja', items: [
+        { item: 'Zakup vs wynajem', passed: false },
+        { item: 'Motyw / model', passed: false },
+        { item: 'Finansowanie', passed: true },
+        { item: 'Kryteria wyboru', passed: false },
+        { item: 'Termin zakupu', passed: true },
+      ]},
+      { section: 'Pytania o sytuację', items: [
+        { item: 'Cel zakupu', passed: true },
+        { item: 'Typ klienta (indywidualny / B2B)', passed: false },
+        { item: 'Obecne atrakcje', passed: false },
+        { item: 'Transport', passed: false },
+        { item: 'Pracownicy', passed: true },
+        { item: 'Motyw preferowany', passed: false },
+        { item: 'Magazynowanie', passed: false },
+      ]},
+      { section: 'Pytania o zamówienie', items: [
+        { item: 'Budżet', passed: true },
+        { item: 'Sposób finansowania', passed: true },
+        { item: 'Działalność gospodarcza', passed: false },
+        { item: 'Decyzyjność (konsultacje)', passed: false },
+        { item: 'Kryteria wyboru oferty', passed: false },
+      ]},
+      { section: 'Zakończenie', items: [
+        { item: 'Rekomendacja konkretnych atrakcji', passed: true },
+        { item: 'Walidacja kierunku z klientem', passed: false },
+        { item: 'Zaproszenie do siedziby firmy', passed: true },
+        { item: 'Ustalenie kolejnych kroków', passed: true },
+        { item: 'Pytania końcowe klienta', passed: false },
+      ]},
+    ],
+    transcript: [
+      { speaker: 'Tomasz', text: 'Toż, planują Państwo rozpocząć na ten sezon?' },
+      { speaker: 'Klient', text: 'Tak, na ten sezon, międzyczasie za 2 miesiące. Planowaliśmy na dwie atrakcje na początek.' },
+      { speaker: 'Tomasz', text: 'To dobry czas, żeby już teraz o tym myśleć, bo trzeba odpowiednio dobrać te atrakcje, przemyśleć cały model biznesu. Ja zadam kilka pytań. Na początek poproszę imię i nazwisko.' },
+      { speaker: 'Klient', text: 'Gralak Piotr.' },
+      { speaker: 'Tomasz', text: 'Dobra, Panie Piotrze. Telefon mi się wyświetla, więc poproszę jeszcze maila.' },
+      { speaker: 'Klient', text: 'Peter87@amorki.pl' },
+      { speaker: 'Tomasz', text: 'Panie Piotrze, z jakiego rejonu Pan dzwoni?' },
+      { speaker: 'Klient', text: 'Kujawsko-Pomorskie.' },
+      { speaker: 'Tomasz', text: 'To daleko do nas nie ma, bo jesteśmy z Grodziska Wielkopolskiego. Już na tym etapie zapraszam — można przyjechać i obejrzeć atrakcje. 18–19 kwietnia mamy dni otwarte — dużo dmuchańców będzie rozstawionych.' },
+      { speaker: 'Klient', text: 'To sobota? Akurat mamy wtedy urodziny syna.' },
+      { speaker: 'Tomasz', text: 'Rozumiem. W takim razie możemy umówić się na inny termin. Kiedy by Państwu pasowało?' },
+      { speaker: 'Klient', text: 'Na czwartek się zastanawialiśmy.' },
+      { speaker: 'Tomasz', text: 'Super, przed świętami mamy mniejszy ruch, więc będzie dobry moment. Proszę powiedzieć — to ma być na działce czy w lokalu?' },
+      { speaker: 'Klient', text: 'Na działce, teren prywatny.' },
+      { speaker: 'Tomasz', text: 'Czyli nic tam jeszcze nie ma, to start od zera?' },
+      { speaker: 'Klient', text: 'Tak.' },
+      { speaker: 'Tomasz', text: 'Jaki poziom inwestycji Państwo przewidują?' },
+      { speaker: 'Klient', text: 'Około 100 tysięcy na start.' },
+      { speaker: 'Tomasz', text: 'Okej. Finansowanie z własnych środków czy leasing?' },
+      { speaker: 'Klient', text: 'Raczej własne środki. Plus staramy się o jakieś dofinansowanie.' },
+      { speaker: 'Tomasz', text: 'Super. Wpisuję 10:00 na czwartek. Przygotuję różne atrakcje do pokazania: tor przeszkód, zjeżdżalnie, plac zabaw dla dzieci. W takim modelu warto mieć zróżnicowane atrakcje — dla maluchów i dla starszych.' },
+      { speaker: 'Klient', text: 'Tak, dokładnie.' },
+      { speaker: 'Tomasz', text: '100 tysięcy na start to dobry budżet — można kupić kilka atrakcji i dobrze to poukładać. Rozumiem, że mówimy o suchych atrakcjach? Bez wodnych?' },
+      { speaker: 'Klient', text: 'Tak, bez wodnych.' },
+      { speaker: 'Tomasz', text: 'Jak Pan widzi model biznesowy — ogrodzony teren i bilety, np. 50 zł za wejście?' },
+      { speaker: 'Klient', text: 'Tak, mniej więcej tak.' },
+      { speaker: 'Tomasz', text: 'To dobre rozwiązanie — nie potrzebuje Pan obsługi przy każdej atrakcji, tylko sprzedaż biletów i pilnowanie terenu. Można też iść w aktywne atrakcje z rywalizacją, ale tam potrzebna jest obsługa. Myślał Pan o takim modelu?' },
+      { speaker: 'Klient', text: 'Tak, bo myślimy też o gastronomii.' },
+      { speaker: 'Tomasz', text: 'Super — to bardzo dobry kierunek. To wszystko omówimy dokładnie w czwartek. Wyślę podsumowanie i propozycje atrakcji. Jeśli będzie Pan chciał coś jeszcze zobaczyć — proszę dać znać przed spotkaniem.' },
+      { speaker: 'Klient', text: 'Dobrze.' },
+      { speaker: 'Klient', text: 'Czy jest możliwość od razu zakupu na miejscu?' },
+      { speaker: 'Tomasz', text: 'Tak, jeśli atrakcja jest dostępna od ręki, można ją od razu kupić. Najlepiej przyjechać busem. Przelew lub gotówka i od razu wydajemy sprzęt.' },
+      { speaker: 'Tomasz', text: 'Zachęcam też do przejrzenia strony — żeby już mieć rozeznanie. To jesteśmy umówieni na czwartek, czekam na Państwa. W razie pytań — proszę dzwonić.' },
+      { speaker: 'Klient', text: 'Dziękuję bardzo.' },
+      { speaker: 'Tomasz', text: 'Dziękuję, do zobaczenia.' },
+    ]
+  },
+  {
+    id: 3,
+    real: true,
+    hubspot: { matched: true, dealName: 'Jan Kowalczyk – zjeżdżalnia 7x4', dealUrl: 'https://app.hubspot.com/contacts/123/deal/4472' },
+    date: '2026-03-26',
+    salesperson: 'Marta Kowalska',
+    client: 'Jan Kowalczyk',
+    score: 64,
+    status: 'Dobra',
+    summary: 'Klient dopisał PKD do firmy i chce wystartować z wynajmem dmuchańców na imprezy urodzinowe (klient indywidualny). Marta przeprowadziła rozmowę bardzo dobrze — zbadała sytuację, dopytała o motyw, transport, finansowanie, budżet i termin zakupu. Zarekomendowała zjeżdżalnię 7×4 z ceną 13 249 zł brutto. Zaprosiła do siedziby w Grodzisku. Ustalono wysyłkę oferty i follow-up na następny dzień. Jedyny brak: nie potwierdziła czasu na rozmowę.',
+    recordingUrl: 'https://storage.jaju.pl/recordings/2026-03-26_marta_kowalczyk.mp3',
+    nextSteps: [
+      { action: 'Wysłać ofertę z 3 zjeżdżalniami 7×4 + piana party', owner: 'Handlowiec', done: false },
+      { action: 'Follow-up telefoniczny (następny dzień)', owner: 'Handlowiec', done: false },
+      { action: 'Klient konsultuje ofertę z żoną i decyduje do końca tygodnia', owner: 'Klient', done: false },
+    ],
+    checklist: [
+      { section: 'Rozpoczęcie', items: [
+        { item: 'Przedstawienie się', passed: true },
+        { item: 'Potwierdzenie czasu', passed: false },
+        { item: 'Wprowadzenie klienta w sytuację', passed: true },
+      ]},
+      { section: 'Kwalifikacja', items: [
+        { item: 'Zakup vs wynajem', passed: false },
+        { item: 'Motyw / model', passed: true },
+        { item: 'Finansowanie', passed: true },
+        { item: 'Kryteria wyboru', passed: false },
+        { item: 'Termin zakupu', passed: true },
+      ]},
+      { section: 'Pytania o sytuację', items: [
+        { item: 'Cel zakupu', passed: true },
+        { item: 'Typ klienta (indywidualny / B2B)', passed: true },
+        { item: 'Obecne atrakcje', passed: false },
+        { item: 'Transport', passed: true },
+        { item: 'Pracownicy', passed: false },
+        { item: 'Motyw preferowany', passed: true },
+        { item: 'Magazynowanie', passed: false },
+      ]},
+      { section: 'Pytania o zamówienie', items: [
+        { item: 'Budżet', passed: true },
+        { item: 'Sposób finansowania', passed: true },
+        { item: 'Działalność gospodarcza', passed: true },
+        { item: 'Decyzyjność (konsultacje)', passed: true },
+        { item: 'Kryteria wyboru oferty', passed: false },
+      ]},
+      { section: 'Zakończenie', items: [
+        { item: 'Rekomendacja konkretnych atrakcji', passed: true },
+        { item: 'Walidacja kierunku z klientem', passed: false },
+        { item: 'Zaproszenie do siedziby firmy', passed: true },
+        { item: 'Ustalenie kolejnych kroków', passed: true },
+        { item: 'Pytania końcowe klienta', passed: false },
+      ]},
+    ],
+    transcript: [
+      { speaker: 'Marta', text: 'Witam, Panie Janie. Sylwia, Jaju.pl – Dmuchane Atrakcje. Prosił Pan o kontakt. Jak mogę Panu pomóc?' },
+      { speaker: 'Klient', text: 'Pani Sylwio, jestem zainteresowany zaczęciem z tym biznesem. Myślę o takim fajnym dmuchańcu na początek, chcę zobaczyć, jak to wystartuje. Dopisałem sobie PKD do firmy i chciałbym to sprawdzić. Jeśli w tym roku jeden się fajnie przyjmie, to na drugi rok chciałbym dokupić dwa kolejne.' },
+      { speaker: 'Marta', text: 'Dobrze. Czyli budżet mniej więcej do 15–20 tysięcy?' },
+      { speaker: 'Klient', text: 'Coś takiego, tak. Na początek. Jak to się nie będzie kalkulowało, to po co dalej inwestować?' },
+      { speaker: 'Marta', text: 'Rozumiem. A transport? Bus, przyczepka — ma Pan to ogarnięte?' },
+      { speaker: 'Klient', text: 'Tak, to nie ma problemu.' },
+      { speaker: 'Klient', text: 'A taka zjeżdżalnia ile waży? 300 kilo?' },
+      { speaker: 'Marta', text: 'Nie, taka podstawowa zjeżdżalnia, która najbardziej cieszy się wśród rodziców — to jest zjeżdżalnia 7 na 4 z dwoma ślizgami.' },
+      { speaker: 'Klient', text: 'No właśnie to, co już widziałem — na środku schodki, po bokach zjazdy?' },
+      { speaker: 'Marta', text: 'Tak, tak. Z lewej i prawej strony dzieciaki sobie zjeżdżają.' },
+      { speaker: 'Klient', text: 'No właśnie o takim czymś myślałem.' },
+      { speaker: 'Marta', text: 'Bardzo dobrze. Myślał Pan o motywie uniwersalnym — dla chłopca i dziewczynki?' },
+      { speaker: 'Klient', text: 'Na pewno coś w tym stylu bym chciał.' },
+      { speaker: 'Marta', text: 'Dobra. A w jakiego klienta chce Pan iść? Bo to, co ja mogę polecić, gdzie Pan najszybciej zarobi, a się nie narobi, to są klienci indywidualni, czyli urodziny.' },
+      { speaker: 'Klient', text: 'Tak, właśnie o tym myślę. Sam córce wynajmowałem i stwierdziłem, że już cztery razy wynająłem, to mówię: kurczę, jeszcze trochę i połowę swojego bym miał.' },
+      { speaker: 'Marta', text: 'Zgadza się. A ile Pan płacił za taki wynajem dla córki?' },
+      { speaker: 'Klient', text: 'Po znajomości od kolegi brałem, jak miał luźny termin, to za cały dzień siedem stówek.' },
+      { speaker: 'Marta', text: 'Ładne pieniądze. To teraz proszę sobie wyobrazić piątek, sobota, niedziela.' },
+      { speaker: 'Klient', text: 'No właśnie, o to chodzi. A są już takie ceny, patrzę, że u nas na Warmii i Mazurach za dzień już około tysiąca się kręcą.' },
+      { speaker: 'Marta', text: 'U nas taka zjeżdżalnia 7 na 4 godziny to jest 700 zł. Do 5 godzin — 700, a cały dzień mamy 900.' },
+      { speaker: 'Klient', text: 'No to podobnie są te ceny właśnie.' },
+      { speaker: 'Marta', text: 'Dobra, to wszystko mniej więcej wiem. Będzie Pan miał czym to przetransportować? Chodzi mi też o wózek transportowy.' },
+      { speaker: 'Klient', text: 'Tak, to będę miał.' },
+      { speaker: 'Marta', text: 'Okej. Proszę mi powiedzieć, Panie Janie — na kiedy chciałby Pan taką atrakcję u siebie? Kiedy chciałby Pan zacząć?' },
+      { speaker: 'Klient', text: 'Powiem Pani, że już od maja na pewno będę chciał.' },
+      { speaker: 'Marta', text: 'To co Panu zaproponuję — zjeżdżalnie 7 na 4 — wyślę takie trzy, żeby sobie Pan zobaczył. Jeśli chodzi o zjeżdżalnię dwuślizgową, to będzie ją miał Pan dostępną od ręki. Dzisiaj Pan opłaca, jutro przelew, w środę wysyłka, w czwartek ma Pan atrakcję u siebie.' },
+      { speaker: 'Marta', text: 'W momencie kiedy dojdzie do sfinalizowania transakcji, pomogę też Panu się rozreklamować. Podpowiem, gdzie się fajnie rozreklamować, co zrobić, żeby klientów było więcej.' },
+      { speaker: 'Marta', text: 'Do dmuchańca ma Pan cały komplet — dmuchawę, kotwy, liny, pokrowiec, zestaw dokumentów, CE, DTR. Przede wszystkim gwarancja 24 miesiące.' },
+      { speaker: 'Klient', text: 'To z fakturą nie wchodzi w rachubę? Bo czasem na firmę jest krótsza gwarancja.' },
+      { speaker: 'Marta', text: 'Nie, nie. Normalnie 24 miesiące, to nie ma problemu. Dodatkowo mamy na miejscu serwis. W razie czego można z dmuchańcem podjechać albo wysłać.' },
+      { speaker: 'Marta', text: 'My jesteśmy z Grodziska Wielkopolskiego, 50 km od Poznania. Jak Pan przyjedzie do nas, to chłopacy pokażą od strony technicznej, jak rozłożyć dmuchańca, jak go złożyć. Mógłby Pan sobie zabrać już dmuchańca ze sobą.' },
+      { speaker: 'Klient', text: 'No troszkę mam do Pani, bo ja jestem z Warmii i Mazur, okolice Olsztyna.' },
+      { speaker: 'Marta', text: 'Kawałek drogi jest, ale w momencie kiedy coś by się stało z dmuchańcem, a będzie Pan miał rezerwację, to my dajemy swojego zastępczego na ten czas.' },
+      { speaker: 'Klient', text: 'I taki dmuchaniec, na dzień dzisiejszy jaka kwota z przesyłką?' },
+      { speaker: 'Marta', text: 'To będzie 13 249 zł brutto z przesyłką. W tym jest dmuchawa, kotwy, liny, zestaw naprawczy, pokrowiec, dokumenty, CE, DTR, 24 miesiące gwarancji.' },
+      { speaker: 'Marta', text: 'Po sfinalizowaniu transakcji podeślę też zdjęcia atrakcji, żeby mógł Pan już wystawić ją w internecie. Teraz jest najlepszy moment, żeby ruszyć z reklamą — za chwilę mamy komunie.' },
+      { speaker: 'Klient', text: 'No właśnie dlatego zaczynam teraz. Od jesieni się zbierałem, ale po co mi dmuchaniec na zimę — tracę pół roku gwarancji.' },
+      { speaker: 'Marta', text: 'Chociaż wiadomo, zimą też można wejść na sale gimnastyczne, ferie, zawody. Też można się rozstawiać.' },
+      { speaker: 'Klient', text: 'Powiem tak, że do końca tygodnia chcę już tę realizację zrobić. Jak z żoną popatrzymy — już mam dwóch klientów na maj.' },
+      { speaker: 'Marta', text: 'Fajnie! To wyślę Panu dzisiaj ofertę. Zdzwaniamy się jutro?' },
+      { speaker: 'Klient', text: 'No jutro się zdzwonimy. Godzina taka jak dzisiaj może być.' },
+      { speaker: 'Marta', text: 'Dobra, to dziękuję.' },
+      { speaker: 'Klient', text: 'Dobra, super, fajnie. Dzięki bardzo, do usłyszenia.' },
+    ]
+  },
+  {
+    id: 4,
+    hubspot: { matched: true, dealName: 'Patryk Majewski – zapytanie', dealUrl: 'https://app.hubspot.com/contacts/123/deal/4460' },
+    date: '2026-03-25',
+    salesperson: 'Kamil Wiśniewski',
+    client: 'Patryk Majewski',
+    score: 8,
+    status: 'Słaba',
+    summary: 'Klient zainteresowany zakupem dmuchańca pod wynajem na imprezy. Kamil nie przedstawił się zgodnie ze standardem (brak nazwiska, brak „Jaju.pl"), nie potwierdził czasu, nie zbadał sytuacji klienta. Zamiast kwalifikacji od razu podał ceny. Klient prosił o doradztwo — Kamil odesłał go do cennika na stronie. Brak rekomendacji, zaproszenia do siedziby i ustalonych kolejnych kroków.',
+    recordingUrl: 'https://storage.jaju.pl/recordings/2026-03-25_kamil_majewski.mp3',
+    nextSteps: [
+      { action: 'Wysłać cennik mailem', owner: 'Handlowiec', done: false },
+    ],
+    checklist: [
+      { section: 'Rozpoczęcie', items: [
+        { item: 'Przedstawienie się', passed: false },
+        { item: 'Potwierdzenie czasu', passed: false },
+        { item: 'Wprowadzenie klienta w sytuację', passed: false },
+      ]},
+      { section: 'Kwalifikacja', items: [
+        { item: 'Zakup vs wynajem', passed: false },
+        { item: 'Motyw / model', passed: false },
+        { item: 'Finansowanie', passed: false },
+        { item: 'Kryteria wyboru', passed: false },
+        { item: 'Termin zakupu', passed: false },
+      ]},
+      { section: 'Pytania o sytuację', items: [
+        { item: 'Cel zakupu', passed: false },
+        { item: 'Typ klienta (indywidualny / B2B)', passed: false },
+        { item: 'Obecne atrakcje', passed: false },
+        { item: 'Transport', passed: false },
+        { item: 'Pracownicy', passed: false },
+        { item: 'Motyw preferowany', passed: false },
+        { item: 'Magazynowanie', passed: false },
+      ]},
+      { section: 'Pytania o zamówienie', items: [
+        { item: 'Budżet', passed: true },
+        { item: 'Sposób finansowania', passed: false },
+        { item: 'Działalność gospodarcza', passed: false },
+        { item: 'Decyzyjność (konsultacje)', passed: false },
+        { item: 'Kryteria wyboru oferty', passed: false },
+      ]},
+      { section: 'Zakończenie', items: [
+        { item: 'Rekomendacja konkretnych atrakcji', passed: false },
+        { item: 'Walidacja kierunku z klientem', passed: false },
+        { item: 'Zaproszenie do siedziby firmy', passed: false },
+        { item: 'Ustalenie kolejnych kroków', passed: true },
+        { item: 'Pytania końcowe klienta', passed: false },
+      ]},
+    ],
+    transcript: [
+      { speaker: 'Kamil', text: 'Halo, cześć, dzwonię z Jaju. Widziałem że szukacie dmuchańców?' },
+      { speaker: 'Klient', text: 'Eee, dzień dobry. Tak, myślę o kupnie jakiejś atrakcji i wynajmowaniu na imprezy.' },
+      { speaker: 'Kamil', text: 'OK. No to mamy dużo różnych — zamki od 6 tysięcy, zjeżdżalnie od 10, tory przeszkód jeszcze droższe. Zależy co Pan szuka.' },
+      { speaker: 'Klient', text: 'A jakie są najpopularniejsze? Co polecacie na start dla kogoś, kto dopiero zaczyna?' },
+      { speaker: 'Kamil', text: 'Wie Pan co, wszystko się sprzedaje. Zależy od budżetu tak naprawdę. Ile Pan chce wydać?' },
+      { speaker: 'Klient', text: 'No nie wiem jeszcze, dlatego dzwonię — żeby się dowiedzieć co ma sens na początek.' },
+      { speaker: 'Kamil', text: 'No to ciężko mi coś polecić, jak nie wiem ile Pan chce zainwestować. Mamy tyle opcji, że bez budżetu to strzelanie w ciemno.' },
+      { speaker: 'Klient', text: 'No rozumiem, ale myślałem że ktoś mi doradzi, jakie atrakcje się najlepiej sprawdzają...' },
+      { speaker: 'Kamil', text: 'Wie Pan, każdemu się co innego sprawdza. Jeden kupuje zamek i zarabia, drugi kupuje zjeżdżalnię i też zarabia. Trzeba dobrać do regionu.' },
+      { speaker: 'Klient', text: 'A jaka jest jakość u was? Bo czytałem różne rzeczy o chińskich dmuchańcach.' },
+      { speaker: 'Kamil', text: 'U nas jakość jest dobra. Materiał 0,55, gwarancja jest, certyfikaty są. Wszystko co trzeba.' },
+      { speaker: 'Klient', text: 'A macie serwis? Jak coś się stanie w sezonie?' },
+      { speaker: 'Kamil', text: 'Tak, mamy serwis. Jak coś to przyjeżdżacie albo wysyłacie kurierem.' },
+      { speaker: 'Klient', text: 'Okej... A mogę gdzieś obejrzeć te atrakcje na żywo?' },
+      { speaker: 'Kamil', text: 'Najlepiej niech Pan przejrzy cennik na stronie, jest tam pełna oferta ze zdjęciami i wymiarami. Jak się Pan zdecyduje to proszę zadzwonić, dogadamy szczegóły.' },
+      { speaker: 'Klient', text: 'No ale właśnie chciałbym zobaczyć na żywo, a nie tylko zdjęcia...' },
+      { speaker: 'Kamil', text: 'No w sumie można do nas przyjechać, ale najlepiej jak Pan najpierw wybierze coś ze strony, to będziemy wiedzieli co Panu pokazać.' },
+      { speaker: 'Klient', text: '...no dobrze. To przejrzę tę stronę.' },
+      { speaker: 'Kamil', text: 'Mogę Panu wysłać cennik mailem, to będzie łatwiej. Jaki mail?' },
+      { speaker: 'Klient', text: 'Majewski.patryk@gmail.com' },
+      { speaker: 'Kamil', text: 'Okej, wyślę. Jak będzie Pan miał pytania to proszę dzwonić.' },
+      { speaker: 'Klient', text: 'Dobra... dzięki.' },
+    ]
+  },
+  {
+    id: 5,
+    hubspot: { matched: true, dealName: 'Monika Szymczak – zamek/bujak', dealUrl: 'https://app.hubspot.com/contacts/123/deal/4445' },
+    date: '2026-03-24',
+    salesperson: 'Tomasz Nowak',
+    client: 'Monika Szymczak',
+    score: 32,
+    status: 'Średnia',
+    summary: 'Klientka prowadzi restaurację z ogrodem i szuka atrakcji dla dzieci. Tomasz dobrze rozpoczął rozmowę — potwierdził czas, zbadał sytuację (teren, pracownicy). Zarekomendował 2 atrakcje. Braki: nie przeprowadził kwalifikacji (brak pytań o zakup/wynajem, motyw, finansowanie, kryteria, termin), nie zapytał o budżet ani decydenta, nie zaprosił do siedziby.',
+    recordingUrl: 'https://storage.jaju.pl/recordings/2026-03-24_tomasz_szymczak.mp3',
+    nextSteps: [
+      { action: 'Wysłać szczegóły mailem (zdjęcia, wymiary, ceny zamku i bujaka)', owner: 'Handlowiec', done: false },
+      { action: 'Klientka konsultuje z mężem', owner: 'Klient', done: false },
+    ],
+    checklist: [
+      { section: 'Rozpoczęcie', items: [
+        { item: 'Przedstawienie się', passed: true },
+        { item: 'Potwierdzenie czasu', passed: true },
+        { item: 'Wprowadzenie klienta w sytuację', passed: true },
+      ]},
+      { section: 'Kwalifikacja', items: [
+        { item: 'Zakup vs wynajem', passed: false },
+        { item: 'Motyw / model', passed: false },
+        { item: 'Finansowanie', passed: false },
+        { item: 'Kryteria wyboru', passed: false },
+        { item: 'Termin zakupu', passed: false },
+      ]},
+      { section: 'Pytania o sytuację', items: [
+        { item: 'Cel zakupu', passed: true },
+        { item: 'Typ klienta (indywidualny / B2B)', passed: true },
+        { item: 'Obecne atrakcje', passed: false },
+        { item: 'Transport', passed: false },
+        { item: 'Pracownicy', passed: true },
+        { item: 'Motyw preferowany', passed: false },
+        { item: 'Magazynowanie', passed: false },
+      ]},
+      { section: 'Pytania o zamówienie', items: [
+        { item: 'Budżet', passed: false },
+        { item: 'Sposób finansowania', passed: false },
+        { item: 'Działalność gospodarcza', passed: false },
+        { item: 'Decyzyjność (konsultacje)', passed: false },
+        { item: 'Kryteria wyboru oferty', passed: false },
+      ]},
+      { section: 'Zakończenie', items: [
+        { item: 'Rekomendacja konkretnych atrakcji', passed: true },
+        { item: 'Walidacja kierunku z klientem', passed: false },
+        { item: 'Zaproszenie do siedziby firmy', passed: false },
+        { item: 'Ustalenie kolejnych kroków', passed: true },
+        { item: 'Pytania końcowe klienta', passed: false },
+      ]},
+    ],
+    transcript: [
+      { speaker: 'Tomasz', text: 'Dzień dobry, Tomasz Nowak, dmuchane atrakcje Jaju.pl. Zostawiła Pani kontakt na stronie — czy ma Pani chwilę na rozmowę?' },
+      { speaker: 'Klient', text: 'Tak, mam kilka minut. Prowadzę restaurację z ogrodem i myślę o jakiejś atrakcji dla dzieci, żeby rodziny chętniej przychodziły w weekendy.' },
+      { speaker: 'Tomasz', text: 'Fajny pomysł, coraz więcej restauracji tak robi. Może Pani krótko powiedzieć, jak to u Pani wygląda? To duży ogród?' },
+      { speaker: 'Klient', text: 'Średni. Mam jakieś 8 na 6 metrów wolnej przestrzeni na trawie, za tarasem. Plus jest jeszcze kawałek przy parkingu, ale tam raczej nie chciałabym nic stawiać.' },
+      { speaker: 'Tomasz', text: 'Rozumiem. 8 na 6 to wystarczy na mniejszą atrakcję. Czy to będzie stacjonarnie — cały sezon stoi — czy raczej rozkładane na weekendy?' },
+      { speaker: 'Klient', text: 'Raczej stacjonarnie, od maja do września. Nie chcę codziennie rozkładać i składać.' },
+      { speaker: 'Tomasz', text: 'Jasne, to ma sens. A czy ktoś będzie przy tym pilnował? Ma Pani pracowników, którzy mogliby nadzorować dzieci na atrakcji?' },
+      { speaker: 'Klient', text: 'Tak, mam personel — kelnerów i jedną osobę od ogrodu. Ktoś zawsze może mieć oko. Ale nie wiem jak wygląda rozkładanie i składanie — to skomplikowane?' },
+      { speaker: 'Tomasz', text: 'Przy mniejszych atrakcjach to jest 15–20 minut. Jedna osoba daje radę. Podłącza się pompę, dmuchaniec się nadmuchuje i tyle. Składanie trochę dłużej, bo trzeba wypuścić powietrze i złożyć, ale to też nie jest rocket science.' },
+      { speaker: 'Klient', text: 'Okej, a co byście polecili na taki teren?' },
+      { speaker: 'Tomasz', text: 'Na 8 na 6 zmieszczą się dwie opcje — mały zamek dmuchany 4 na 4, który jest klasyczny i sprawdzony, albo bujak dmuchany, który jest niższy i bardziej kompaktowy. Oba są proste w obsłudze i bezpieczne dla maluchów.' },
+      { speaker: 'Klient', text: 'A ile to mniej więcej kosztuje?' },
+      { speaker: 'Tomasz', text: 'Zamek od 5 000 netto, bujak od 3 500 netto. Oba z pełnym osprzętem — pompa, kotwy, liny, dokumentacja, gwarancja 24 miesiące.' },
+      { speaker: 'Klient', text: 'Hmm, to w sumie niewiele jak na atrakcję, która będzie przyciągać klientów. A jaka jest żywotność takiego dmuchańca?' },
+      { speaker: 'Tomasz', text: 'Przy normalnym użytkowaniu spokojnie 5–6 sezonów. Materiał jest 0,55 mm, wytrzymały. A jakby coś się stało, to mamy serwis — można naprawić praktycznie wszystko.' },
+      { speaker: 'Klient', text: 'Dobra, to jest ciekawe. Muszę pogadać z mężem, bo on prowadzi finanse.' },
+      { speaker: 'Tomasz', text: 'Jasne, spokojnie. Wyślę Pani szczegóły mailem — zdjęcia, wymiary, ceny obu opcji. Jak będziecie mieli pytania to proszę dzwonić.' },
+      { speaker: 'Klient', text: 'Super, poproszę. Mail to szymczak.monika@wp.pl.' },
+      { speaker: 'Tomasz', text: 'Zapisałem. Wyślę dzisiaj. Powodzenia z restauracją!' },
+      { speaker: 'Klient', text: 'Dzięki, do usłyszenia.' },
+    ]
+  },
+  {
+    id: 6,
+    hubspot: { matched: false },
+    date: '2026-03-22',
+    salesperson: 'Kamil Wiśniewski',
+    client: 'Łukasz Grabowski',
+    score: 12,
+    status: 'Słaba',
+    summary: 'Klient chce rozpocząć biznes z dmuchanymi atrakcjami, jest na samym początku. Kamil przedstawił się poprawnie i zbadał etap biznesu, ale nie potwierdził czasu rozmowy. Nie przeprowadził kwalifikacji — nie dopytał o zakup/wynajem, motyw, finansowanie. Nie zbadał sytuacji ani warunków zamówienia. Zamiast rekomendacji odesłał do strony WWW. Nie zaprosił do siedziby.',
+    recordingUrl: 'https://storage.jaju.pl/recordings/2026-03-22_kamil_grabowski.mp3',
+    nextSteps: [
+      { action: 'Wysłać cennik i katalog mailem', owner: 'Handlowiec', done: false },
+    ],
+    checklist: [
+      { section: 'Rozpoczęcie', items: [
+        { item: 'Przedstawienie się', passed: true },
+        { item: 'Potwierdzenie czasu', passed: false },
+        { item: 'Wprowadzenie klienta w sytuację', passed: true },
+      ]},
+      { section: 'Kwalifikacja', items: [
+        { item: 'Zakup vs wynajem', passed: false },
+        { item: 'Motyw / model', passed: false },
+        { item: 'Finansowanie', passed: false },
+        { item: 'Kryteria wyboru', passed: false },
+        { item: 'Termin zakupu', passed: false },
+      ]},
+      { section: 'Pytania o sytuację', items: [
+        { item: 'Cel zakupu', passed: false },
+        { item: 'Typ klienta (indywidualny / B2B)', passed: false },
+        { item: 'Obecne atrakcje', passed: false },
+        { item: 'Transport', passed: false },
+        { item: 'Pracownicy', passed: false },
+        { item: 'Motyw preferowany', passed: false },
+        { item: 'Magazynowanie', passed: false },
+      ]},
+      { section: 'Pytania o zamówienie', items: [
+        { item: 'Budżet', passed: false },
+        { item: 'Sposób finansowania', passed: false },
+        { item: 'Działalność gospodarcza', passed: false },
+        { item: 'Decyzyjność (konsultacje)', passed: false },
+        { item: 'Kryteria wyboru oferty', passed: false },
+      ]},
+      { section: 'Zakończenie', items: [
+        { item: 'Rekomendacja konkretnych atrakcji', passed: false },
+        { item: 'Walidacja kierunku z klientem', passed: false },
+        { item: 'Zaproszenie do siedziby firmy', passed: false },
+        { item: 'Ustalenie kolejnych kroków', passed: true },
+        { item: 'Pytania końcowe klienta', passed: false },
+      ]},
+    ],
+    transcript: [
+      { speaker: 'Kamil', text: 'Dzień dobry, Kamil Wiśniewski z Jaju.pl, dmuchane atrakcje. Zostawił Pan kontakt u nas — rozumiem że interesuje się Pan dmuchańcami?' },
+      { speaker: 'Klient', text: 'Tak, no właśnie chcę zacząć wynajmować dmuchańce na imprezy. Ale dopiero zaczynam, nie mam jeszcze nic, zupełnie od zera.' },
+      { speaker: 'Kamil', text: 'Okej, rozumiem. A na jakim Pan jest etapie? Ma Pan firmę, czy to tak bardziej na próbę?' },
+      { speaker: 'Klient', text: 'Firmę mam, ale w innej branży. Chcę dopisać PKD i spróbować z dmuchańcami. Dużo o tym czytałem, wydaje się, że to fajny biznes na lato.' },
+      { speaker: 'Kamil', text: 'No tak, sezon jest krótki, ale da się zarobić. A co dokładnie Pana interesuje? Zamki, zjeżdżalnie, tory przeszkód?' },
+      { speaker: 'Klient', text: 'Nie wiem jeszcze. Co się najlepiej wynajmuje? Co polecacie na start?' },
+      { speaker: 'Kamil', text: 'Wie Pan, to zależy od regionu i grupy docelowej. W jednym mieście lepiej idą zjeżdżalnie, w innym zamki. Ciężko powiedzieć bez znajomości rynku.' },
+      { speaker: 'Klient', text: 'No ale dlatego dzwonię, żeby ktoś mi doradził, bo na stronie jest tego dużo i nie wiem od czego zacząć...' },
+      { speaker: 'Kamil', text: 'No tak, rozumiem. Wie Pan co, generalnie na start większość osób bierze zjeżdżalnię, bo jest uniwersalna. Ale to jest moja obserwacja, a nie gwarancja.' },
+      { speaker: 'Klient', text: 'A ile kosztuje taka zjeżdżalnia?' },
+      { speaker: 'Kamil', text: 'Zjeżdżalnie mamy od 8 do 25 tysięcy, zależy od rozmiaru i modelu. Na stronie są wszystkie z cenami.' },
+      { speaker: 'Klient', text: 'A jaka jest gwarancja? I jak z serwisem?' },
+      { speaker: 'Kamil', text: 'Gwarancja 24 miesiące, serwis mamy na miejscu w Grodzisku Wielkopolskim.' },
+      { speaker: 'Klient', text: 'A mogę przyjechać i zobaczyć na żywo?' },
+      { speaker: 'Kamil', text: 'Tak, jak najbardziej. Ale najlepiej niech Pan najpierw przejrzy naszą stronę, tam jest pełna oferta z cenami i zdjęciami, żeby wiedzieć na co patrzeć.' },
+      { speaker: 'Klient', text: 'Okej... A da się na raty kupić? Bo nie wiem czy chcę od razu wydawać 15 tysięcy.' },
+      { speaker: 'Kamil', text: 'Mamy opcje leasingowe i ratalne, ale to już przy konkretnym zamówieniu się dogadujemy. Najlepiej jak Pan wybierze model to wrócimy do tematu.' },
+      { speaker: 'Klient', text: 'No dobrze. To wyślijcie ten cennik.' },
+      { speaker: 'Kamil', text: 'Jasne. Wyślę Panu cennik i katalog mailem, to sobie Pan spokojnie przejrzy. Jak będzie Pan miał pytania to proszę dzwonić, postaram się pomóc.' },
+      { speaker: 'Klient', text: 'Eee... no dobra. A na jakiego maila?' },
+      { speaker: 'Kamil', text: 'Mam Pana maila z formularza. Wyślę dzisiaj.' },
+      { speaker: 'Klient', text: 'OK, dzięki.' },
+      { speaker: 'Kamil', text: 'Pozdrawiam.' },
+    ]
+  }
+];
+
+// ==================== NAVIGATION ====================
+let currentView = 'dashboard';
+let previousView = 'dashboard';
+
+function showView(view) {
+  document.querySelectorAll('[id^="view-"]').forEach(el => el.classList.add('hidden'));
+  document.getElementById('view-' + view).classList.remove('hidden');
+
+  // Reset filters when navigating via sidebar (not via KPI clicks)
+  if (view === 'calls' && !currentHubspotFilter) {
+    const pf = document.getElementById('filter-person-2');
+    const sf = document.getElementById('filter-status-2');
+    if (pf) pf.value = '';
+    if (sf) sf.value = '';
+    renderTable();
+  }
+
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.className = el.className.replace(/bg-green-50 text-green-700/g, 'text-gray-500 hover:bg-gray-100 hover:text-gray-900');
+  });
+  const activeNav = document.getElementById('nav-' + (view === 'detail' ? previousView : view));
+  if (activeNav) {
+    activeNav.className = activeNav.className.replace(/text-gray-500 hover:bg-gray-100 hover:text-gray-900/g, 'bg-green-50 text-green-700');
+  }
+
+  if (view !== 'detail') previousView = view;
+  currentView = view;
+}
+
+function goBack() {
+  showView(previousView);
+}
+
+function showWeakCalls() {
+  document.getElementById('filter-status-2').value = 'Słaba';
+  document.getElementById('filter-person-2').value = '';
+  showView('calls');
+  renderTable();
+}
+
+function showUnmatchedCalls() {
+  // Switch to calls view and filter to unmatched only
+  document.getElementById('filter-status-2').value = '';
+  document.getElementById('filter-person-2').value = '';
+  currentHubspotFilter = 'unmatched';
+  showView('calls');
+  renderTable();
+}
+
+let currentHubspotFilter = null;
+
+function toggleTranscript() {
+  const wrapper = document.getElementById('detail-transcript-wrapper');
+  const chevron = document.getElementById('transcript-chevron');
+  wrapper.classList.toggle('hidden');
+  chevron.style.transform = wrapper.classList.contains('hidden') ? '' : 'rotate(180deg)';
+}
+
+function showDetail(callId) {
+  const call = calls.find(c => c.id === callId);
+  if (!call) return;
+
+  previousView = currentView;
+
+  document.getElementById('detail-title').textContent = call.client;
+  document.getElementById('detail-subtitle').textContent = call.salesperson + ' · ' + formatDate(call.date);
+
+  // HubSpot indicator
+  const hsEl = document.getElementById('detail-hubspot');
+  if (call.hubspot?.matched) {
+    hsEl.innerHTML = `
+      <a href="${call.hubspot.dealUrl}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-medium text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full hover:bg-orange-100 transition-colors">
+        <svg class="size-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M17.002 13.553v-3.476a2.57 2.57 0 001.487-2.32c0-1.42-1.151-2.572-2.572-2.572s-2.572 1.151-2.572 2.572a2.57 2.57 0 001.487 2.32v3.476a4.637 4.637 0 00-2.465 1.13L7.59 11.547a2.6 2.6 0 00.087-.653 2.572 2.572 0 10-2.572 2.572c.38 0 .74-.087 1.063-.24l4.658 3.087a4.64 4.64 0 00-.49 2.07A4.68 4.68 0 0015 23.048a4.68 4.68 0 004.665-4.665 4.66 4.66 0 00-2.663-4.83z"/></svg>
+        ${call.hubspot.dealName}
+        <svg class="size-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+      </a>`;
+  } else {
+    hsEl.innerHTML = `
+      <span class="inline-flex items-center gap-1.5 text-xs font-medium text-orange-600 bg-orange-50 border border-orange-200 px-2.5 py-1 rounded-full">
+        <svg class="size-3.5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/></svg>
+        Nie znaleziono w HubSpot — wymagane ręczne powiązanie
+      </span>`;
+  }
+
+  // Score circle
+  const circle = document.getElementById('detail-score-circle');
+  circle.textContent = call.score;
+  circle.className = 'flex items-center justify-center size-20 rounded-full text-3xl font-bold text-white shadow-sm ' + getScoreBg(call.status);
+
+  // Status badge
+  const badge = document.getElementById('detail-status-badge');
+  badge.textContent = call.status;
+  badge.className = 'mt-1 px-3 py-0.5 rounded-full text-xs font-semibold ' + getStatusBadgeClass(call.status);
+
+  // Checklist progress
+  const cp = getChecklistProgress(call.checklist);
+  document.getElementById('detail-checklist-passed').textContent = cp.passed;
+  document.getElementById('detail-checklist-total').textContent = '/ ' + cp.total;
+  const pct = Math.round((cp.passed / cp.total) * 100);
+  const bar = document.getElementById('detail-progress-bar');
+  bar.style.width = pct + '%';
+  bar.className = 'h-2 rounded-full transition-all ' + getScoreBg(call.status);
+
+  // Summary
+  document.getElementById('detail-summary').textContent = call.summary;
+
+  // Missed items list
+  const missed = [];
+  call.checklist.forEach(section => {
+    section.items.forEach(c => { if (!c.passed) missed.push({ section: section.section, item: c.item }); });
+  });
+  const missedWrapper = document.getElementById('detail-missed-wrapper');
+  const missedList = document.getElementById('detail-missed-list');
+  if (missed.length > 0 && call.status !== 'Dobra') {
+    missedWrapper.classList.remove('hidden');
+    missedList.innerHTML = missed.map(c => `
+      <li class="flex items-center gap-2 text-sm text-red-700">
+        <span class="text-red-400">-</span> <span class="text-red-400 text-xs">[${c.section}]</span> ${c.item}
+      </li>
+    `).join('');
+  } else {
+    missedWrapper.classList.add('hidden');
+  }
+
+  // Next Steps
+  const nsEl = document.getElementById('detail-next-steps');
+  nsEl.innerHTML = (call.nextSteps || []).map(ns => `
+    <div class="flex items-center gap-3 py-2">
+      <div class="flex items-center justify-center size-5 rounded-md shrink-0 border border-gray-200 bg-white"></div>
+      <span class="text-sm text-gray-700">${ns.action}</span>
+      <span class="ml-auto shrink-0 text-xs px-2 py-0.5 rounded-full ${ns.owner === 'Klient' ? 'bg-blue-50 text-blue-600' : 'bg-purple-50 text-purple-600'}">${ns.owner}</span>
+    </div>
+  `).join('');
+
+  // Recording link
+  const recLink = document.getElementById('detail-recording-link');
+  recLink.href = call.recordingUrl || '#';
+
+  // Checklist (grouped by section)
+  const checklistEl = document.getElementById('detail-checklist');
+  checklistEl.innerHTML = call.checklist.map((section, idx) => {
+    const sp = getSectionProgress(section);
+    const pct = Math.round((sp.passed / sp.total) * 100);
+    const sColor = pct >= 60 ? 'green' : pct >= 30 ? 'yellow' : 'red';
+    const colorMap = {
+      green: { bg: 'bg-green-50', border: 'border-green-200', text: 'text-green-700', bar: 'bg-green-500', badge: 'bg-green-100 text-green-700' },
+      yellow: { bg: 'bg-yellow-50', border: 'border-yellow-200', text: 'text-yellow-700', bar: 'bg-yellow-500', badge: 'bg-yellow-100 text-yellow-700' },
+      red: { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-700', bar: 'bg-red-500', badge: 'bg-red-100 text-red-700' },
+    };
+    const cl = colorMap[sColor];
+    return `
+    <div class="rounded-lg border ${cl.border} ${cl.bg} overflow-hidden ${idx > 0 ? 'mt-3' : ''}">
+      <div class="flex items-center justify-between px-4 py-3 ${cl.bg}">
+        <div class="flex items-center gap-2.5">
+          <span class="text-sm font-semibold text-gray-800">${section.section}</span>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full ${cl.badge}">${sp.passed} / ${sp.total}</span>
+        </div>
+        <div class="w-20 bg-white/60 rounded-full h-2">
+          <div class="h-2 rounded-full ${cl.bar} transition-all" style="width:${pct}%"></div>
+        </div>
+      </div>
+      <div class="bg-white px-4 py-2 space-y-0.5">
+      ${section.items.map(c => `
+        <div class="flex items-center gap-2.5 py-1.5">
+          <div class="flex items-center justify-center size-4 rounded-full shrink-0 ${c.passed ? 'bg-green-500' : 'bg-red-400'}">
+            <svg class="size-2.5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor">
+              ${c.passed
+                ? '<path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/>'
+                : '<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>'}
+            </svg>
+          </div>
+          <span class="text-sm ${c.passed ? 'text-gray-700' : 'text-red-700 font-medium'}">${c.item}</span>
+        </div>
+      `).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Transcript (collapsed by default)
+  const transcriptWrapper = document.getElementById('detail-transcript-wrapper');
+  transcriptWrapper.classList.add('hidden');
+  document.getElementById('transcript-chevron').style.transform = '';
+
+  document.getElementById('detail-transcript-count').textContent = call.transcript.length + ' wypowiedzi';
+
+  const transcriptEl = document.getElementById('detail-transcript');
+  transcriptEl.innerHTML = call.transcript.map(t => `
+    <div class="flex gap-3 ${t.speaker === 'Klient' ? '' : 'bg-gray-50/50 -mx-2 px-2 py-1 rounded-lg'}">
+      <span class="shrink-0 text-xs font-semibold ${t.speaker === 'Klient' ? 'text-gray-400' : 'text-green-600'} w-20 pt-0.5">${t.speaker}</span>
+      <p class="text-gray-700 text-sm">${t.text}</p>
+    </div>
+  `).join('');
+
+  showView('detail');
+}
+
+// ==================== TABLE RENDERING ====================
+function getStatusBadgeClass(status) {
+  if (status === 'Dobra') return 'bg-green-100 text-green-700';
+  if (status === 'Średnia') return 'bg-yellow-100 text-yellow-700';
+  return 'bg-red-100 text-red-700';
+}
+
+function getScoreBg(status) {
+  if (status === 'Dobra') return 'bg-green-500';
+  if (status === 'Średnia') return 'bg-yellow-500';
+  return 'bg-red-500';
+}
+
+function formatDate(dateStr) {
+  const d = new Date(dateStr);
+  return d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+function getScoreColor(status) {
+  if (status === 'Dobra') return 'text-green-600';
+  if (status === 'Średnia') return 'text-yellow-600';
+  return 'text-red-600';
+}
+
+function getChecklistProgress(checklist) {
+  let passed = 0, total = 0;
+  checklist.forEach(section => {
+    section.items.forEach(item => {
+      total++;
+      if (item.passed) passed++;
+    });
+  });
+  return { passed, total };
+}
+
+function getSectionProgress(section) {
+  const passed = section.items.filter(i => i.passed).length;
+  return { passed, total: section.items.length };
+}
+
+function renderKPIs() {
+  const visible = getVisibleCalls();
+  const total = visible.length;
+  const avg = total ? Math.round(visible.reduce((s, c) => s + c.score, 0) / total) : 0;
+  const weak = visible.filter(c => c.status === 'Słaba').length;
+  const unmatched = visible.filter(c => c.hubspot?.matched === false).length;
+
+  document.getElementById('kpi-total').textContent = total;
+  document.getElementById('kpi-avg').textContent = avg;
+  document.getElementById('kpi-weak').textContent = weak;
+  document.getElementById('kpi-unmatched').textContent = unmatched;
+}
+
+function renderTable() {
+  const personFilter = document.getElementById('filter-person-2')?.value || '';
+  const statusFilter = document.getElementById('filter-status-2')?.value || '';
+
+  const filtered = getVisibleCalls().filter(c => {
+    if (personFilter && c.salesperson !== personFilter) return false;
+    if (statusFilter && c.status !== statusFilter) return false;
+    if (currentHubspotFilter === 'unmatched' && c.hubspot?.matched !== false) return false;
+    return true;
+  });
+
+  // Clear hubspot filter after rendering so normal navigation works
+  currentHubspotFilter = null;
+
+  const rowsHtml = filtered.map(c => {
+    const cp = getChecklistProgress(c.checklist);
+    return `
+    <tr class="border-t border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors" onclick="showDetail(${c.id})">
+      <td class="px-5 py-3.5 text-gray-500">${formatDate(c.date)}</td>
+      <td class="px-5 py-3.5 font-medium">${c.salesperson}</td>
+      <td class="px-5 py-3.5 text-gray-600">${c.client}${c.real ? '<span class="inline-block size-1.5 rounded-full bg-blue-400 ml-1.5 align-middle" title="Realna transkrypcja"></span>' : ''}</td>
+      <td class="px-5 py-3.5 text-center font-bold ${getScoreColor(c.status)}">${c.score}</td>
+      <td class="px-5 py-3.5 text-center text-gray-500"><span class="font-medium text-gray-700">${cp.passed}</span><span class="text-gray-400">/${cp.total}</span></td>
+      <td class="px-5 py-3.5"><span class="px-2.5 py-1 rounded-full text-xs font-medium ${getStatusBadgeClass(c.status)}">${c.status}</span></td>
+      <td class="px-5 py-3.5 text-center">${c.hubspot?.matched
+        ? '<div class="inline-flex items-center justify-center size-5 rounded-full bg-green-500"><svg class="size-3 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg></div>'
+        : '<div class="inline-flex items-center justify-center size-5 rounded-full bg-red-500"><svg class="size-3 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg></div>'
+      }</td>
+      <td class="px-5 py-3.5 text-right">
+        <svg class="size-4 text-gray-400 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+      </td>
+    </tr>
+  `}).join('');
+
+  const tbody2 = document.getElementById('call-table-body-2');
+  if (tbody2) tbody2.innerHTML = rowsHtml;
+}
+
+// ==================== DASHBOARD: SALESPERSON LIST ====================
+let expandedPerson = null;
+
+function togglePerson(name) {
+  expandedPerson = (expandedPerson === name) ? null : name;
+  renderSalespersonList();
+}
+
+function getSalespersonStats(name) {
+  const personCalls = getVisibleCalls().filter(c => c.salesperson === name);
+  const avg = Math.round(personCalls.reduce((s, c) => s + c.score, 0) / personCalls.length);
+  const good = personCalls.filter(c => c.status === 'Dobra').length;
+  const mid = personCalls.filter(c => c.status === 'Średnia').length;
+  const weak = personCalls.filter(c => c.status === 'Słaba').length;
+  return { calls: personCalls, count: personCalls.length, avg, good, mid, weak };
+}
+
+function getAvgScoreColor(avg) {
+  if (avg >= 70) return 'text-green-600';
+  if (avg >= 40) return 'text-yellow-600';
+  return 'text-red-600';
+}
+
+function renderSalespersonList() {
+  const visible = getVisibleCalls();
+  const people = [...new Set(visible.map(c => c.salesperson))]
+    .sort((a, b) => getSalespersonStats(b).avg - getSalespersonStats(a).avg);
+  const container = document.getElementById('salesperson-list');
+
+  container.innerHTML = people.map(name => {
+    const s = getSalespersonStats(name);
+    const isOpen = expandedPerson === name;
+    const initials = name.split(' ').map(n => n[0]).join('');
+
+    // Calls table for expanded state
+    const callRows = isOpen ? s.calls.map(c => {
+      const cp = getChecklistProgress(c.checklist);
+      return `
+        <tr class="border-t border-gray-100 hover:bg-gray-50 cursor-pointer transition-colors" onclick="showDetail(${c.id})">
+          <td class="px-4 py-3 text-gray-500 text-xs">${formatDate(c.date)}</td>
+          <td class="px-4 py-3 text-gray-700">${c.client}${c.real ? '<span class="inline-block size-1.5 rounded-full bg-blue-400 ml-1.5 align-middle" title="Realna transkrypcja"></span>' : ''}</td>
+          <td class="px-4 py-3 text-center font-bold ${getScoreColor(c.status)}">${c.score}</td>
+          <td class="px-4 py-3 text-center text-gray-500"><span class="font-medium text-gray-700">${cp.passed}</span><span class="text-gray-400">/${cp.total}</span></td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-medium ${getStatusBadgeClass(c.status)}">${c.status}</span></td>
+          <td class="px-4 py-3 text-right">
+            <svg class="size-3.5 text-gray-400 inline" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+          </td>
+        </tr>`;
+    }).join('') : '';
+
+    return `
+    <div class="rounded-xl border border-gray-200 bg-white overflow-hidden">
+      <button onclick="togglePerson('${name}')" class="w-full px-5 py-4 flex items-center gap-4 hover:bg-gray-50/50 transition-colors text-left">
+        <div class="flex size-10 items-center justify-center rounded-full ${s.avg >= 70 ? 'bg-green-100 text-green-700' : s.avg >= 40 ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-700'} text-sm font-semibold shrink-0">${initials}</div>
+        <div class="flex-1 min-w-0">
+          <div class="font-semibold text-sm">${name}</div>
+          <div class="text-xs text-gray-400 mt-0.5">${s.count} rozmów</div>
+        </div>
+        <div class="flex items-center gap-5 shrink-0">
+          <div class="text-right">
+            <div class="text-xs text-gray-400">Średni wynik</div>
+            <div class="text-lg font-bold ${getAvgScoreColor(s.avg)}">${s.avg}</div>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs">
+            ${s.good ? `<span class="px-1.5 py-0.5 rounded bg-green-100 text-green-700 font-medium">${s.good}</span>` : ''}
+            ${s.mid ? `<span class="px-1.5 py-0.5 rounded bg-yellow-100 text-yellow-700 font-medium">${s.mid}</span>` : ''}
+            ${s.weak ? `<span class="px-1.5 py-0.5 rounded bg-red-100 text-red-700 font-medium">${s.weak}</span>` : ''}
+          </div>
+          <svg class="size-4 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+        </div>
+      </button>
+      ${isOpen ? `
+      <div class="border-t border-gray-100">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="bg-gray-50/70 text-left text-xs font-medium uppercase tracking-wider text-gray-400">
+              <th class="px-4 py-2">Data</th>
+              <th class="px-4 py-2">Klient</th>
+              <th class="px-4 py-2 text-center">Wynik</th>
+              <th class="px-4 py-2 text-center">Checklist</th>
+              <th class="px-4 py-2">Status</th>
+              <th class="px-4 py-2"></th>
+            </tr>
+          </thead>
+          <tbody>${callRows}</tbody>
+        </table>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ==================== ROLE STATE ====================
+let currentRole = 'admin';
+const DEMO_SALESPERSON = 'Marta Kowalska';
+
+function getVisibleCalls() {
+  if (currentRole === 'salesperson') {
+    return calls.filter(c => c.salesperson === DEMO_SALESPERSON);
+  }
+  return calls;
+}
+
+// ==================== INIT ====================
+function init() {
+  // Populate salesperson filter for Rozmowy view
+  const people = [...new Set(calls.map(c => c.salesperson))];
+  const sel = document.getElementById('filter-person-2');
+  if (sel) {
+    people.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p;
+      opt.textContent = p;
+      sel.appendChild(opt);
+    });
+  }
+
+  renderSalespersonList();
+  renderTable();
+  renderKPIs();
+}
+
+init();
+
+// ==================== ROLE SWITCHER ====================
+function switchRole() {
+  currentRole = currentRole === 'admin' ? 'salesperson' : 'admin';
+
+  // Update sidebar user
+  const userEl = document.getElementById('sidebar-user');
+  if (currentRole === 'admin') {
+    userEl.innerHTML = `
+      <div class="flex size-8 items-center justify-center rounded-full bg-gray-200 text-gray-600 text-xs font-semibold">MK</div>
+      <div class="min-w-0">
+        <div class="text-sm font-medium truncate">Manager</div>
+        <div class="text-xs text-gray-400 truncate">admin · jaju.pl</div>
+      </div>`;
+  } else {
+    userEl.innerHTML = `
+      <div class="flex size-8 items-center justify-center rounded-full bg-green-100 text-green-700 text-xs font-semibold">MK</div>
+      <div class="min-w-0">
+        <div class="text-sm font-medium truncate">${DEMO_SALESPERSON}</div>
+        <div class="text-xs text-gray-400 truncate">handlowiec · jaju.pl</div>
+      </div>`;
+  }
+
+  // Update dashboard subtitle
+  document.getElementById('dashboard-subtitle').textContent =
+    currentRole === 'admin'
+      ? 'Analiza rozmów handlowych'
+      : 'Moje rozmowy';
+
+  // Show/hide Rozmowy nav
+  document.getElementById('nav-calls-wrapper').style.display =
+    currentRole === 'admin' ? '' : 'none';
+
+  // Auto-expand salesperson accordion in salesperson mode
+  if (currentRole === 'salesperson') {
+    expandedPerson = DEMO_SALESPERSON;
+  } else {
+    expandedPerson = null;
+  }
+
+  // Update toggle button
+  updateRoleToggle();
+
+  // Go back to dashboard and re-render
+  showView('dashboard');
+  renderSalespersonList();
+  renderTable();
+  renderKPIs();
+}
+
+function updateRoleToggle() {
+  const btn = document.getElementById('role-toggle');
+  if (currentRole === 'admin') {
+    btn.innerHTML = `
+      <svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg>
+      <span>Admin</span>`;
+    btn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-full bg-gray-800 text-white text-xs font-semibold shadow-lg hover:bg-gray-700 transition-colors cursor-pointer';
+  } else {
+    btn.innerHTML = `
+      <svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z"/></svg>
+      <span>${DEMO_SALESPERSON}</span>`;
+    btn.className = 'flex items-center gap-2 px-4 py-2.5 rounded-full bg-green-600 text-white text-xs font-semibold shadow-lg hover:bg-green-500 transition-colors cursor-pointer';
+  }
+}
+</script>
+
+<!-- Role switcher floating button -->
+<div class="fixed bottom-5 right-5 flex flex-col items-end gap-2 z-50">
+  <div class="text-[10px] text-gray-400 bg-white/90 px-2 py-0.5 rounded shadow-sm border border-gray-100">Przełącz widok (demo)</div>
+  <button id="role-toggle" onclick="switchRole()" class="flex items-center gap-2 px-4 py-2.5 rounded-full bg-gray-800 text-white text-xs font-semibold shadow-lg hover:bg-gray-700 transition-colors cursor-pointer">
+    <svg class="size-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z"/></svg>
+    <span>Admin</span>
+  </button>
+</div>
+
+</body>
+</html>
