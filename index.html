@@ -29,6 +29,44 @@
 </head>
 <body class="bg-white text-gray-900 h-screen flex overflow-hidden">
 
+  <!-- Password Gate -->
+  <div id="password-gate" class="fixed inset-0 z-[9999] bg-white flex items-center justify-center">
+    <div class="text-center max-w-sm px-6">
+      <div class="flex items-center justify-center gap-2.5 mb-8">
+        <div class="flex size-9 items-center justify-center rounded-lg bg-[#00CD77] text-white">
+          <span class="text-sm font-bold">j</span>
+        </div>
+        <span class="text-xl font-bold tracking-tight">jaju</span>
+      </div>
+      <p class="text-sm text-gray-500 mb-6">Demo systemu analizy rozmów sprzedażowych.<br>Podaj hasło, aby kontynuować.</p>
+      <form onsubmit="return checkPassword()" class="space-y-3">
+        <input id="pw-input" type="password" placeholder="Hasło dostępu" autofocus
+          class="w-full rounded-lg border border-gray-200 px-4 py-2.5 text-sm text-center focus:outline-none focus:ring-2 focus:ring-green-500/40 focus:border-green-400">
+        <button type="submit"
+          class="w-full rounded-lg bg-[#00CD77] text-white text-sm font-semibold py-2.5 hover:bg-green-500 transition-colors">
+          Wejdź
+        </button>
+      </form>
+      <p id="pw-error" class="text-xs text-red-500 mt-3 hidden">Nieprawidłowe hasło</p>
+    </div>
+  </div>
+  <script>
+    function checkPassword() {
+      const pw = document.getElementById('pw-input').value;
+      if (pw === 'kontakt@jaju.pl') {
+        document.getElementById('password-gate').style.display = 'none';
+        sessionStorage.setItem('jaju-demo-auth', '1');
+        return false;
+      }
+      document.getElementById('pw-error').classList.remove('hidden');
+      document.getElementById('pw-input').classList.add('border-red-300');
+      return false;
+    }
+    if (sessionStorage.getItem('jaju-demo-auth') === '1') {
+      document.getElementById('password-gate').style.display = 'none';
+    }
+  </script>
+
   <!-- Sidebar -->
   <aside class="w-56 shrink-0 flex flex-col border-r border-gray-200 bg-sidebar">
     <div class="flex h-14 items-center gap-2.5 border-b border-gray-200 px-5">
